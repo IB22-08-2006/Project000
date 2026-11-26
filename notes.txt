@@ -1,0 +1,73 @@
+interactive-fiction/
+│
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+│
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   └── migrations/
+│   │
+│   ├── src/
+│   │   ├── controllers/
+│   │   │   ├── storyController.js
+│   │   │   ├── sceneController.js
+│   │   │   ├── choiceController.js
+│   │   │   └── playController.js
+│   │   │
+│   │   ├── routes/
+│   │   │   ├── storyRoutes.js
+│   │   │   ├── sceneRoutes.js
+│   │   │   ├── choiceRoutes.js
+│   │   │   └── playRoutes.js
+│   │   │
+│   │   ├── services/
+│   │   │   ├── storyService.js
+│   │   │   ├── graphValidation.js
+│   │   │   └── playService.js
+│   │   │
+│   │   ├── middleware/
+│   │   │   └── errorHandler.js
+│   │   │
+│   │   ├── config/
+│   │   │   └── db.js
+│   │   │
+│   │   └── app.js
+│   │
+│   ├── tests/
+│   │   ├── unit/
+│   │   └── integration/
+│   │
+│   ├── package.json
+│   └── .env.example
+│
+├── frontend/
+│   ├── public/
+│   │   └── assets/
+│   │
+│   ├── src/
+│   │   ├── css/
+│   │   │   ├── style.css
+│   │   │   └── editor.css
+│   │   │
+│   │   ├── js/
+│   │   │   ├── api.js
+│   │   │   ├── main.js
+│   │   │   ├── stories.js
+│   │   │   ├── editor.js
+│   │   │   └── player.js
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── index.html
+│   │   │   ├── editor.html
+│   │   │   └── player.html
+│   │   │
+│   │   └── components/
+│   │
+│   └── package.json
+│
+├── Dockerfile
+├── docker-compose.yml
+├── .gitignore
+└── README.md
