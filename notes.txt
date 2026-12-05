@@ -24,6 +24,7 @@ interactive-fiction/
 │   │   │
 │   │   ├── services/
 │   │   │   ├── storyService.js
+|   |   |   ├── scebeService.js
 │   │   │   ├── graphValidation.js
 │   │   │   └── playService.js
 │   │   │
@@ -45,25 +46,34 @@ interactive-fiction/
 ├── frontend/
 │   ├── public/
 │   │   └── assets/
+|   |       ├──images/
+|   |       ├──icons/
 │   │
 │   ├── src/
 │   │   ├── css/
-│   │   │   ├── style.css
-│   │   │   └── editor.css
+│   │   │   ├── style.css       # Global design system
+│   │   │   ├── editor.css      # Creator interface
+│   │   │   └── player.css      # Reader interface
 │   │   │
 │   │   ├── js/
-│   │   │   ├── api.js
-│   │   │   ├── main.js
-│   │   │   ├── stories.js
-│   │   │   ├── editor.js
-│   │   │   └── player.js
+│   │   │   ├── api.js          # Backend communication
+│   │   │   ├── main.js         # Application entry point / routing
+│   │   │   ├── stories.js      # Story management
+│   │   │   ├── editor.js       # Editor logic
+│   │   │   └── player.js       # Story playback logic
 │   │   │
-│   │   ├── pages/
-│   │   │   ├── index.html
-│   │   │   ├── editor.html
-│   │   │   └── player.html
+|   │   ├──  pages/
+│   │   |   ├── index.html       # Story library
+│   │   |   ├── editor.html      # Story and scene editing
+│   │   |   └── player.html      # Interactive story experience
 │   │   │
 │   │   └── components/
+│   │       ├── header.js
+│   │       ├── sidebar.js
+│   │       ├── storyCard.js
+│   │       ├── sceneCard.js
+│   │       ├── choiceEditor.js
+│   │       └── modal.js
 │   │
 │   └── package.json
 │
@@ -71,3 +81,16 @@ interactive-fiction/
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
+
+
+/// Decided to separate the editor and player design so it doesn't become confusing.
+
+//i don't know if we should change the main.js as one file that handels all four screens
+through hash routing into separate editor/main.js; editor.stories.js; editor/editor.js
+player/main.js; player/player.js TO FIGURE OUT - this would mean the player doesn't need to load editor logic
+but idk..
+TO FIGURE OUT ^^^
+
+
+
+
