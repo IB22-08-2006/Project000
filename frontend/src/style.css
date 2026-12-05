@@ -1,0 +1,121 @@
+:root {
+    --text: #222;
+    --muted: #666;
+    --accent: #1d5fa8;
+    --error: #b3261e;
+    --border: #ccc;
+    --background: #fdfcf9;
+  }
+  
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--background);
+  }
+  
+  header {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  header h1 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+  
+  header a {
+    color: inherit;
+    text-decoration: none;
+  }
+  
+  main {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  
+  /* main only takes focus so screen readers start on the new screen */
+  main:focus {
+    outline: none;
+  }
+  
+  a {
+    color: var(--accent);
+  }
+  
+  label {
+    display: block;
+    font-weight: 600;
+  }
+  
+  input[type="checkbox"] + label {
+    display: inline;
+  }
+  
+  input:not([type="checkbox"]),
+  textarea,
+  select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.4rem;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  
+  li select {
+    width: auto;
+  }
+  
+  button {
+    padding: 0.4rem 0.9rem;
+    font: inherit;
+    cursor: pointer;
+  }
+  
+  button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+  
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  
+  .error,
+  #publish-message li a,
+  #scene-delete-message li a {
+    color: var(--error);
+  }
+  
+  [role="status"]:empty {
+    display: none;
+  }
+  
+  #scene {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+  }
+  
+  .scene-body {
+    white-space: pre-wrap;
+  }
+  
+  #scene ul {
+    list-style: none;
+    padding: 0;
+  }
+  
+  #scene li + li {
+    margin-top: 0.5rem;
+  }
+  
+  .scene-note,
+  #trail {
+    color: var(--muted);
+  }
