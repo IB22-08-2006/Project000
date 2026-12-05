@@ -1,0 +1,25 @@
+{
+  "name": "project000",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node backend/src/server.js",
+    "dev": "node --watch backend/src/server.js",
+    "setup": "prisma generate && prisma migrate deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IB22-08-2006/Project000.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/IB22-08-2006/Project000/issues"
+  },
+  "homepage": "https://github.com/IB22-08-2006/Project000#readme",
+  "private": "true"
+}
