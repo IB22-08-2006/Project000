@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
 import { parseId } from "../utils/ids.js";
-//import { checkGraph } from "../lib/graph.js";
-import { readScene } from "./scenes.js";
+import { checkGraph } from "../services/graph.js";
+//import { readScene } from "./scenes.js";
 
 const router = Router();
 

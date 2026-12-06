@@ -24,7 +24,7 @@ interactive-fiction/
 │   │   │
 │   │   ├── services/
 │   │   │   ├── storyService.js
-|   |   |   ├── scebeService.js
+|   |   |   ├── sceneService.js
 │   │   │   ├── graphValidation.js
 │   │   │   └── playService.js
 │   │   │
