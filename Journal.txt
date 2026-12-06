@@ -1,4 +1,4 @@
-# Development Journal — Backend Foundation & Database Integration
+# Development Journal, Backend Foundation & Database Integration
 
 Today was mostly about getting our backend foundation properly integrated 
 into the project. It sounds simple when I say it like that, but I actually 
@@ -99,17 +99,3 @@ At this point, the database is initialized, Prisma Client works,
 and all four models are accessible. The backend has an Express 
 application and a server entry point, although I still need to 
 finish verifying the health endpoint and conclude the Git merge.
-
-The actual application logic is still ahead of us.
-
-My next focus will be organizing the backend according to our 
-planned architecture, with separate controllers, services, 
-routes and middleware. I'll be focusing on Story and Scene 
-functionality, while my teammate handles Choice and Playthrough.
-
-We still need to integrate everything and properly implement
-and test the three server-side rules.
-
-**Overall:** This wasn't about building visible features. 
-It was about making sure the foundation underneath them 
-actually works. And honestly, I think that's a pretty important step.

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { parseId } from "../lib/ids.js";
+import { parseId } from "../utils/ids.js";
 
 const router = Router();
 

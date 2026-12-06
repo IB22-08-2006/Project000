@@ -29,10 +29,13 @@ interactive-fiction/
 │   │   │   └── playService.js
 │   │   │
 │   │   ├── middleware/
-│   │   │   └── errorHandler.js
+│   │   │   └── errorHandler.js         #middleware- catches errors across Express app& sends consistent error responses.
 │   │   │
 │   │   ├── config/
-│   │   │   └── db.js
+│   │   │   └── db.js                   #contains the connection btw app and your SQL db through Prisma.
+|   |   |
+│   │   ├── utils/
+│   │   │   └── ids.js                  #all 4 route files need the same ID validation function
 │   │   │
 │   │   └── app.js
 │   │
