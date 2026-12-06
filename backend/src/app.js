@@ -24,4 +24,8 @@ app.use("/api", sceneRoutes);
 app.use("/api", choiceRoutes);
 app.use("/api/plays", playRoutes);
 
+// Serve the frontend
+app.use(express.static("frontend/src"));
+app.use(express.static("frontend/public"));
+
 export default app;

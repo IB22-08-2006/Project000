@@ -1,7 +1,7 @@
-import { renderStoryList } from "./views/storyList.js";
-import { renderStoryEditor } from "./views/storyEditor.js";
-import { renderSceneEditor } from "./views/sceneEditor.js";
-import { renderPlayer } from "./views/player.js";
+import { renderStoryList } from "../../views/storyList.js";
+import { renderStoryEditor } from "../../views/storyEditor.js";
+import { renderSceneEditor } from "../../views/sceneEditor.js";
+import { renderPlayer } from "../../views/player.js";
 
 const app = document.querySelector("#app");
 
