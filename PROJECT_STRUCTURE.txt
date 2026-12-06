@@ -1,0 +1,50 @@
+.
+├── Dockerfile
+├── Journal.txt
+├── PROJECT_STRUCTURE.txt
+├── README.md
+├── backend
+│   ├── dev.db
+│   ├── prisma
+│   │   ├── migrations
+│   │   │   ├── 20261205181734_init
+│   │   │   │   └── migration.sql
+│   │   │   └── migration_lock.toml
+│   │   ├── reset.js
+│   │   └── schema.prisma
+│   ├── src
+│   │   ├── app.js
+│   │   ├── config
+│   │   ├── controllers
+│   │   │   ├── sceneController.js
+│   │   │   └── storyController.js
+│   │   ├── db.js
+│   │   ├── middleware
+│   │   ├── routes
+│   │   │   ├── choiceRoutes.js
+│   │   │   ├── playRoutes.js
+│   │   │   ├── sceneRoutes.js
+│   │   │   └── storyRoutes.js
+│   │   ├── server.js
+│   │   ├── services
+│   │   │   ├── graph.js
+│   │   │   ├── sceneService.js
+│   │   │   └── storyService.js
+│   │   └── utils
+│   │       └── ids.js
+│   └── tests
+├── docker-compose.yml
+├── frontend
+│   ├── public
+│   │   └── views
+│   └── src
+│       ├── index.html
+│       ├── js
+│       │   └── main.js
+│       └── style.css
+├── notes.txt
+├── package-lock.json
+├── package.json
+└── prisma.config.mjs
+
+18 directories, 30 files

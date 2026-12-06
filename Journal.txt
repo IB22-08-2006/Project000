@@ -99,3 +99,13 @@ At this point, the database is initialized, Prisma Client works,
 and all four models are accessible. The backend has an Express 
 application and a server entry point, although I still need to 
 finish verifying the health endpoint and conclude the Git merge.
+
+##Refractoring
+
+Deided that having the full processes in one js file for each 
+function might be slighly disorganised, so I divided the
+finctionalities into a 3 main parts:
+_ storyRoutes.js - endpoints.
+_ storyController.js - HTTP requests and responses.
+_ storyService.js - validation, database operations and story logic.
+

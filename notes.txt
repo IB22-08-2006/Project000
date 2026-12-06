@@ -94,6 +94,12 @@ player/main.js; player/player.js TO FIGURE OUT - this would mean the player does
 but idk..
 TO FIGURE OUT ^^^
 
+A very useful command:
+tree -I 'node_modules|.git|.DS_Store' > PROJECT_STRUCTURE.txt
 
-
-
+**File**	            **Responsibility**
+storyRoutes.js	        HTTP endpoint definitions
+storyController.js	    HTTP requests and responses
+storyService.js	        Business logic and database operations
+graph.js	            Graph validation
+sceneService.js	        Scene validation and operations
