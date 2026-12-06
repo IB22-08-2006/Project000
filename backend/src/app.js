@@ -1,5 +1,10 @@
 import express from "express";
 
+import storyRoutes from "./routes/storyRoutes.js";
+import sceneRoutes from "./routes/sceneRoutes.js";
+import choiceRoutes from "./routes/choiceRoutes.js";
+import playRoutes from "./routes/playRoutes.js";
+
 const app = express();
 
 // Parse incoming JSON request bodies
@@ -12,5 +17,11 @@ app.get("/api/health", (req, res) => {
     message: "Interactive Fiction API is running",
   });
 });
+
+// API routes
+app.use("/api/stories", storyRoutes);
+app.use("/api", sceneRoutes);
+app.use("/api", choiceRoutes);
+app.use("/api/plays", playRoutes);
 
 export default app;
