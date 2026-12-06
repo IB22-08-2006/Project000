@@ -1,0 +1,115 @@
+# Development Journal — Backend Foundation & Database Integration
+
+Today was mostly about getting our backend foundation properly integrated 
+into the project. It sounds simple when I say it like that, but I actually 
+spent quite some time figuring out Git, understanding what my teammate had 
+pushed, configuring Prisma and making sure the database was really working.
+
+### Integrating my teammate's work
+
+I started by fetching the remote branches because my teammate had 
+pushed some new commits. I initially expected everything to be available 
+on `main`, but the new work was actually on `feature/backend-foundation`.
+
+Before merging, I wanted to understand exactly what had changed. I used 
+`git log`, `git diff --stat` and `git diff --name-status` to compare the branches.
+
+This was more important than I expected. I discovered that some existing 
+route files had been emptied on the feature branch, and the CI workflow 
+and frontend files had also been modified. I didn't want to blindly merge
+everything and potentially lose work we had already done.
+
+I decided to create a backup branch first, then merge using 
+`--no-commit --no-ff`. This let me inspect the changes before 
+finalizing the merge. Fortunately, Git reported that the merge 
+was successful without conflicts, and my existing frontend and 
+route files were preserved.
+
+### Setting up Prisma and SQLite
+
+After integrating the backend foundation, I moved on to the database setup.
+
+Our project uses Prisma 7.10.1 with SQLite and the better-sqlite3
+adapter. The Prisma schema defines our four main models: Story, Scene, 
+Choice and Playthrough.
+
+My first attempt to validate the schema failed because Prisma couldn't 
+find `prisma/config`. I realized that having the dependencies declared 
+in `package.json` didn't mean they were already installed locally. I ran 
+`npm install` and checked the installed versions using `npm ls`.
+
+After that, both `npx prisma validate` and `npx prisma generate` worked
+successfully.
+
+### Creating the database
+
+The next issue appeared when I tried checking the migration status. 
+Prisma returned a P1003 error because the SQLite database didn't exist yet.
+
+I initially thought something might be wrong with the configuration, 
+but the problem was simply that the database hadn't been initialized. 
+I ran `npx prisma migrate deploy`, which created `backend/dev.db` and 
+applied our initial migration.
+
+I wanted to make sure this actually worked instead of just trusting the 
+success message. I used the SQLite command line to inspect the database tables.
+
+I found all four expected tables — Story, Scene, Choice and Playthrough 
+— as well as `_prisma_migrations`.
+
+I also tried opening Prisma Studio, but it turned out that Studio didn't 
+support our current SQLite adapter protocol. Rather than assuming the database 
+was broken, I tested it another way.
+
+I imported Prisma Client directly into a small Node.js script and queried 
+the number of records in each model. All four returned zero, which was exactly 
+what I expected from a newly created database.
+
+That was probably my favourite part of this process because I could actually 
+confirm that the connection worked, not just that the configuration looked correct.
+
+### Git and dependency changes
+
+When I was ready to finish the merge, I noticed that `package-lock.json`
+had been modified after installing dependencies. Git wouldn't let me 
+complete the merge commit because that change hadn't been staged.
+
+I inspected the diff and saw that it only involved metadata changes, not 
+dependency versions or integrity hashes. I decided to keep the updated 
+lockfile rather than discard it.
+
+### What I learned
+
+I feel like I understood much more about the infrastructure behind the application.
+
+I worked with remote branches, backup branches, merge commits, Prisma 
+configuration, generated clients, SQLite migrations and database verification. 
+More importantly, I learned not to assume that an error means the entire system 
+is broken. Sometimes the problem is with the tool being used, and checking the 
+underlying system through another method gives a much clearer answer.
+
+I also realized how important it is to inspect changes before merging
+someone else's work. Even when you're working with a teammate and trust 
+their contributions, you still need to understand how those changes affect 
+the project as a whole.
+
+### Current project status
+
+At this point, the database is initialized, Prisma Client works, 
+and all four models are accessible. The backend has an Express 
+application and a server entry point, although I still need to 
+finish verifying the health endpoint and conclude the Git merge.
+
+The actual application logic is still ahead of us.
+
+My next focus will be organizing the backend according to our 
+planned architecture, with separate controllers, services, 
+routes and middleware. I'll be focusing on Story and Scene 
+functionality, while my teammate handles Choice and Playthrough.
+
+We still need to integrate everything and properly implement
+and test the three server-side rules.
+
+**Overall:** This wasn't about building visible features. 
+It was about making sure the foundation underneath them 
+actually works. And honestly, I think that's a pretty important step.
