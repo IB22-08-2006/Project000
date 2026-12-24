@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    container_name: afterhours-app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: "file:/app/backend/dev.db"
+    volumes:
+      - ./backend:/app/backend
+    restart: unless-stopped

@@ -180,7 +180,7 @@ export async function renderSceneEditor(app, sceneId) {
 
   const titleInput = form.elements.title;
   const bodyInput = form.elements.body;
-  const endingInput = form.elements.isEnding;
+  const endingInput = app.querySelector("#scene-ending");
 
   const heading = app.querySelector("#workspace-scene-title");
 

@@ -2,100 +2,69 @@ import { get, post } from "../api.js";
 
 export function renderStoryList(app) {
   app.innerHTML = `
-    <div class="library-page">
-
-      <section class="library-heading">
-        <p class="eyebrow">A little world of stories</p>
-
-        <h2>
-          Stories worth
-          <span>getting lost in.</span>
-        </h2>
-
-        <p class="library-intro">
-          Your collection of stories, ideas and unexpected endings.
-          Pick up where you left off, or create something new.
-        </p>
-
-        <span class="library-ornament" aria-hidden="true">✧</span>
+    <div class="library-page archive-page">
+      <section class="archive-hero">
+        <div class="archive-hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> The afterhours archive / open collection</p>
+          <h2>Stories worth<br><em>getting lost in.</em></h2>
+          <p class="library-intro">A cabinet of imagined places, unfinished thoughts and endings that refuse to behave. Choose a door. See where it leads.</p>
+          <a class="hero-discover" href="#archive-collection">Explore the collection <span>↘</span></a>
+        </div>
+        <div class="archive-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-orbit orbit-three"></div>
+          <div class="art-core"><span>✳</span></div>
+          <span class="art-coordinate coordinate-one">48° 51' 24.0" N</span>
+          <span class="art-coordinate coordinate-two">UNWRITTEN / 001</span>
+          <span class="art-side-note">A universe<br>in fragments</span>
+        </div>
+        <div class="hero-footnote"><span>VOL. 01 — THE BEGINNINGS</span><span>EST. AFTER DARK</span></div>
       </section>
 
-      <section class="library-section">
-        <div class="library-section-title">
-          <h3>Your library</h3>
-          <span id="story-count">Your collection</span>
+      <section class="archive-collection" id="archive-collection">
+        <div class="collection-heading">
+          <div><p class="eyebrow">01 / The collection</p><h3>Your little universe<span class="heading-period">.</span></h3></div>
+          <span id="story-count" class="collection-count">INDEXING STORIES</span>
         </div>
-
         <p id="story-list-status" role="status"></p>
         <ul id="story-list"></ul>
-
-        <p id="pager">
-          <button type="button" id="prev-page">Previous</button>
-          <span id="page-info"></span>
-          <button type="button" id="next-page">Next</button>
-        </p>
+        <p id="pager"><button type="button" id="prev-page">Previous</button><span id="page-info"></span><button type="button" id="next-page">Next</button></p>
       </section>
 
-      <section class="library-tools">
-
-        <div class="library-tool">
-          <p class="eyebrow">Start something</p>
-          <h3>Create a new story</h3>
-          <p class="tool-description">
-            Every good story starts somewhere. Give yours a name.
-          </p>
-
-          <form id="story-form">
-            <p>
-              <label for="story-title">Story title</label>
-              <input
-                id="story-title"
-                name="title"
-                placeholder="The beginning of something..."
-                required
-              >
-            </p>
-
-            <p>
-              <label for="story-summary">A little introduction</label>
-              <textarea
-                id="story-summary"
-                name="summary"
-                rows="3"
-                placeholder="What is your story about?"
-              ></textarea>
-            </p>
-
-            <button type="submit">Create story</button>
-            <p id="story-form-message" role="status"></p>
-          </form>
+      <section class="archive-workbench">
+        <div class="workbench-intro">
+          <p class="eyebrow">02 / The workbench</p>
+          <h3>Make a world<br><em>of your own.</em></h3>
+          <p>Every universe begins with a sentence. Give yours somewhere to live.</p>
+          <span class="workbench-stamp">CREATE<br>WITHOUT<br>PERMISSION</span>
         </div>
-
-        <div class="library-tool">
-          <p class="eyebrow">Continue elsewhere</p>
-          <h3>Bring a story with you</h3>
-          <p class="tool-description">
-            Have a story saved as a JSON file? You can bring it back here.
-          </p>
-
-          <form id="import-form">
-            <p>
-              <label for="import-file">Choose a story file</label>
-              <input
-                type="file"
-                id="import-file"
-                name="file"
-                accept="application/json,.json"
-                required
-              >
-            </p>
-
-            <button type="submit">Import story</button>
-            <p id="import-message" role="status"></p>
-          </form>
+        <div class="library-tools">
+          <div class="library-tool create-tool">
+            <span class="tool-index">A — NEW ENTRY</span>
+            <h3>Begin a story</h3>
+            <p class="tool-description">A title, a tiny idea, and an unreasonable amount of possibility.</p>
+            <form id="story-form">
+              <p><label for="story-title">Give it a name</label><input id="story-title" name="title" placeholder="The house at the end of time..." required></p>
+              <p><label for="story-summary">A note from the author</label><textarea id="story-summary" name="summary" rows="3" placeholder="A sentence is enough to begin."></textarea></p>
+              <button type="submit">Create your world <span>↗</span></button>
+              <p id="story-form-message" role="status"></p>
+            </form>
+          </div>
+          <div class="library-tool import-tool">
+            <span class="tool-index">B — FOUND OBJECT</span>
+            <h3>Bring one back</h3>
+            <p class="tool-description">Have a story tucked away in a JSON file? Give it another life here.</p>
+            <form id="import-form">
+              <p><label for="import-file">Choose your story file</label><input type="file" id="import-file" name="file" accept="application/json,.json" required></p>
+              <button type="submit">Import story <span>↗</span></button>
+              <p id="import-message" role="status"></p>
+            </form>
+            <span class="import-ornament" aria-hidden="true">⌁</span>
+          </div>
         </div>
-
       </section>
+      <div class="archive-colophon"><span>AFTERHOURS ARCHIVE</span><span>EVERY CHOICE LEAVES A TRACE.</span><span>END OF INDEX — FOR NOW</span></div>
     </div>
   `;
 
@@ -146,6 +115,14 @@ export function renderStoryList(app) {
         const li = document.createElement("li");
         li.className = "story-item";
 
+        const cover = document.createElement("div");
+        cover.className = "story-cover";
+        cover.setAttribute("aria-hidden", "true");
+
+        const coverMark = document.createElement("span");
+        coverMark.textContent = "✳";
+        cover.append(coverMark);
+
         const info = document.createElement("div");
         info.className = "story-info";
 
@@ -172,7 +149,7 @@ export function renderStoryList(app) {
         play.className = "story-play";
         play.setAttribute("aria-label", `Play "${story.title}"`);
 
-        li.append(info, play);
+        li.append(cover, info, play);
         list.append(li);
       }
 
