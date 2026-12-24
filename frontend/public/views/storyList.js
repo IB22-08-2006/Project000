@@ -69,16 +69,37 @@ export function renderStoryList(app) {
       list.innerHTML = "";
       for (const story of stories) {
         const li = document.createElement("li");
+        li.className = "story-item";
+
+        const info = document.createElement("div");
+        info.className = "story-info";
+
         const link = document.createElement("a");
         link.href = `#/stories/${story.id}`;
         link.textContent = story.title;
+        link.className = "story-title";
+
+        const summary = document.createElement("p");
+        summary.className = "story-summary";
+        summary.textContent = story.summary || "No summary provided.";
+
+        const badge = document.createElement("span");
+        badge.className = story.published
+          ? "story-status published"
+          : "story-status draft";
+        badge.textContent = story.published ? "Published" : "Draft";
+
+        info.append(link, summary, badge);
+
         const play = document.createElement("a");
         play.href = `#/play/${story.id}`;
         play.textContent = "Play";
+        play.className = "story-play";
         play.setAttribute("aria-label", `Play "${story.title}"`);
-        li.append(link, " ", play);
+
+        li.append(info, play);
         list.append(li);
-      }
+}
       status.textContent = stories.length === 0 ? "No stories yet." : "";
     } catch (error) {
       // Do not leave the previous page on screen as if it were the answer
