@@ -70,10 +70,18 @@ router.patch("/choices/:id", async (req, res) => {
 
 router.delete("/choices/:id", async (req, res) => {
   const id = parseId(req.params.id);
-  if (!id) return res.status(400).json({ error: "invalid choice id" });
-
+  if (!id) {
+    return res.status(400).json({ error: "invalid choice id" });
+  }
+  const existing = await prisma.choice.findUnique({
+    where: { id },
+  });
+  if (!existing) {
+    return res.status(404).json({ error: "choice not found" });
+  }
   await prisma.choice.delete({ where: { id } });
-  res.status(204).end();
+  return res.status(204).end();
 });
+//changed the initial delete because it wasn't safe. This avoids relying on Prisma throwing P2025 for a normal not-found case.
 
 export default router;

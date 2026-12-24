@@ -46,30 +46,42 @@ export function readStory(body, partial = false) {
   return { data };
 }
 
-// Get stories with pagination and filters
+// Get stories with pagination and filters, 2nd version doesn't make results dissapear
 export async function getStories({ page = 1, perPage = 10, q, published } = {}) {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safePerPage = Math.min(
+    Math.max(1, Number(perPage) || 10),
+    MAX_PER_PAGE
+  );
+ 
   const where = {};
-
+ 
   if (q?.trim()) {
     where.title = { contains: q.trim() };
   }
-
+ 
   if (published !== undefined) {
     where.published = published;
   }
-
+ 
   const [items, total] = await Promise.all([
     prisma.story.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * perPage,
-      take: Math.min(perPage, MAX_PER_PAGE),
+      skip: (safePage - 1) * safePerPage,
+      take: safePerPage,
     }),
     prisma.story.count({ where }),
   ]);
-
-  return { items, total, page, perPage: Math.min(perPage, MAX_PER_PAGE) };
+ 
+  return {
+    items,
+    total,
+    page: safePage,
+    perPage: safePerPage,
+  };
 }
+
 
 // Create a story
 export async function createStory(data) {

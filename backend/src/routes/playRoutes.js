@@ -28,6 +28,12 @@ router.post("/", async (req, res) => {
   const story = await prisma.story.findUnique({ where: { id: storyId } });
   if (!story) return res.status(404).json({ error: "story not found" });
 
+  if (!story.published) {
+  return res.status(409).json({
+    error: "this story has not been published",
+  });
+}
+
   if (!story.startSceneId) return res.status(400).json({ error: "this story has no start scene" });
 
   const play = await prisma.playthrough.create({

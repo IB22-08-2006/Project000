@@ -4,6 +4,11 @@ import storyRoutes from "./routes/storyRoutes.js";
 import sceneRoutes from "./routes/sceneRoutes.js";
 import choiceRoutes from "./routes/choiceRoutes.js";
 import playRoutes from "./routes/playRoutes.js";
+import {
+  notFoundHandler,
+  errorHandler,
+} from "./middleware/errorHandler.js";
+ 
 
 const app = express();
 
@@ -27,5 +32,8 @@ app.use("/api/plays", playRoutes);
 // Serve the frontend
 app.use(express.static("frontend/src"));
 app.use(express.static("frontend/public"));
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 
 export default app;
