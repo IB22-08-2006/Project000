@@ -1,7 +1,12 @@
 
+// Handles the scene editor, including editing scene content,
+// managing choices, changing destinations and deleting scenes.
+
 import { del, get, patch, post } from "../api.js";
 
 export async function renderSceneEditor(app, sceneId) {
+
+  // Load the scene first so we can fill the editor with its current data.
   app.innerHTML = `<p role="status">Loading scene...</p>`;
 
   let scene;
@@ -9,8 +14,12 @@ export async function renderSceneEditor(app, sceneId) {
 
   try {
     scene = await get(`/scenes/${sceneId}`);
+
+    // We also need the full story to display its scenes as possible
+    // destinations when creating or editing choices.
     story = await get(`/stories/${scene.storyId}`);
   } catch (error) {
+    // If either request fails, show an error instead of an empty editor.
     app.innerHTML = `
       <p><a href="#/">Back to the stories</a></p>
       <p class="error" role="alert"></p>
@@ -21,8 +30,11 @@ export async function renderSceneEditor(app, sceneId) {
     return;
   }
 
+  // Check whether this scene is currently assigned as the story's starting point.
   const isStart = story.startSceneId === scene.id;
 
+  // Build the editor layout. We separate the actual writing area,
+  // the available paths and the scene settings into different sections.
   app.innerHTML = `
     <div class="scene-workspace">
 
@@ -175,6 +187,7 @@ export async function renderSceneEditor(app, sceneId) {
     </div>
   `;
 
+  // Keep references to the elements we'll need throughout the editor.
   const form = app.querySelector("#scene-form");
   const message = app.querySelector("#scene-form-message");
 
@@ -184,9 +197,12 @@ export async function renderSceneEditor(app, sceneId) {
 
   const heading = app.querySelector("#workspace-scene-title");
 
+
+  // Keep the scene information panel updated while the user edits the scene.
   function updateSceneInfo() {
     heading.textContent = titleInput.value || "Untitled scene";
 
+    // Find this scene's position in the story's scene list.
     app.querySelector("#scene-position").textContent =
       String(story.scenes.findIndex((item) => item.id === scene.id) + 1)
         .padStart(2, "0");
@@ -198,16 +214,22 @@ export async function renderSceneEditor(app, sceneId) {
       endingInput.checked ? "Ending" : "Regular scene";
   }
 
+
+  // Fill the editor with the scene's existing information.
   titleInput.value = scene.title;
   bodyInput.value = scene.body;
   endingInput.checked = scene.isEnding;
 
+  // Update the sidebar whenever the title or ending setting changes.
   titleInput.addEventListener("input", updateSceneInfo);
   endingInput.addEventListener("change", updateSceneInfo);
 
+
+  // Save changes to the current scene.
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
+    // Disable the button while saving to avoid duplicate requests.
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
 
@@ -220,23 +242,29 @@ export async function renderSceneEditor(app, sceneId) {
     message.textContent = "Saving...";
 
     try {
+      // Send only the scene fields that the editor allows us to change.
       scene = await patch(`/scenes/${sceneId}`, data);
+
       message.textContent = "Scene saved.";
       updateSceneInfo();
     } catch (error) {
       message.textContent =
         `Could not save the scene: ${error.message}`;
     } finally {
+      // Re-enable the button whether the request succeeded or failed.
       button.disabled = false;
     }
   });
 
-  // Delete scene
 
+  // Delete scene
   const deleteButton = app.querySelector("#scene-delete");
   const deleteMessage = app.querySelector("#scene-delete-message");
 
   deleteButton.addEventListener("click", async () => {
+
+    // Ask for confirmation because deleting a scene can affect
+    // other choices and connections in the story.
     if (!confirm(`Delete the scene "${scene.title}"?`)) return;
 
     deleteButton.disabled = true;
@@ -244,6 +272,8 @@ export async function renderSceneEditor(app, sceneId) {
 
     try {
       await del(`/scenes/${sceneId}`);
+
+      // Once deleted, return to the story overview.
       location.hash = `#/stories/${scene.storyId}`;
     } catch (error) {
       showDeleteError(error);
@@ -251,12 +281,18 @@ export async function renderSceneEditor(app, sceneId) {
     }
   });
 
+
+  // Display deletion errors, including any choices that still point
+  // to this scene and need to be changed or removed first.
   function showDeleteError(error) {
     deleteMessage.innerHTML = "<p></p>";
 
     deleteMessage.querySelector("p").textContent =
       `Could not delete the scene: ${error.message}`;
 
+    // The backend can include incoming choices in the error response.
+    // These are choices from other scenes that lead to the scene
+    // we're trying to delete.
     const incoming = error.details?.incomingChoices;
     if (!incoming) return;
 
@@ -270,6 +306,7 @@ export async function renderSceneEditor(app, sceneId) {
       const li = document.createElement("li");
       const link = document.createElement("a");
 
+      // Link directly to the scene where the problematic choice was created.
       link.href = `#/scenes/${choice.fromScene.id}`;
       link.textContent = choice.fromScene.title;
 
@@ -280,13 +317,16 @@ export async function renderSceneEditor(app, sceneId) {
     deleteMessage.append(ul);
   }
 
-  // Choices
 
+  // Choices
   const choiceList = app.querySelector("#choice-list");
   const choiceStatus = app.querySelector("#choice-list-status");
   const choiceForm = app.querySelector("#choice-form");
   const choiceMessage = app.querySelector("#choice-form-message");
 
+
+  // Fill a dropdown with the scenes belonging to this story.
+  // selectedId is optional and is used when displaying an existing choice.
   function fillTargets(select, selectedId) {
     for (const target of story.scenes) {
       const option = new Option(target.title, target.id);
@@ -295,9 +335,13 @@ export async function renderSceneEditor(app, sceneId) {
     }
   }
 
+  // The new-choice form gets all available scenes as destinations.
   fillTargets(choiceForm.elements.toSceneId);
 
+
+  // Display the choices leaving the current scene.
   function showChoices(choices) {
+    // Clear the previous list before rendering the updated choices.
     choiceList.innerHTML = "";
 
     app.querySelector("#scene-choice-count").textContent =
@@ -307,6 +351,7 @@ export async function renderSceneEditor(app, sceneId) {
       const li = document.createElement("li");
       li.className = "narrative-choice";
 
+      // Number the choices so they are easier to distinguish visually.
       const number = document.createElement("span");
       number.className = "choice-number";
       number.textContent = String(index + 1).padStart(2, "0");
@@ -322,6 +367,8 @@ export async function renderSceneEditor(app, sceneId) {
 
       info.append(label, target);
 
+      // Each existing choice gets its own dropdown so its destination
+      // can be changed without having to delete and recreate the choice.
       const select = document.createElement("select");
       fillTargets(select, choice.toSceneId);
       select.setAttribute(
@@ -341,6 +388,8 @@ export async function renderSceneEditor(app, sceneId) {
       li.append(number, info, select, remove);
       choiceList.append(li);
 
+
+      // Update the destination when the user selects a different scene.
       select.addEventListener("change", async () => {
         select.disabled = true;
         choiceStatus.textContent = "Saving...";
@@ -350,9 +399,11 @@ export async function renderSceneEditor(app, sceneId) {
             toSceneId: Number(select.value),
           });
 
+          // Keep the local choice data in sync with the database.
           choice.toSceneId = Number(select.value);
           choiceStatus.textContent = "Choice updated.";
         } catch (error) {
+          // If the update fails, restore the previous destination.
           select.value = choice.toSceneId;
           choiceStatus.textContent =
             `Could not update the choice: ${error.message}`;
@@ -361,12 +412,17 @@ export async function renderSceneEditor(app, sceneId) {
         }
       });
 
+
+      // Remove an existing choice.
       remove.addEventListener("click", async () => {
         remove.disabled = true;
         choiceStatus.textContent = "Deleting...";
 
         try {
           await del(`/choices/${choice.id}`);
+
+          // Reload the list so the deleted choice disappears
+          // and the displayed choice count is updated.
           loadChoices();
         } catch (error) {
           choiceStatus.textContent =
@@ -376,11 +432,15 @@ export async function renderSceneEditor(app, sceneId) {
       });
     }
 
+    // Show a helpful message when the scene doesn't have any choices yet.
     choiceStatus.textContent = choices.length === 0
       ? "No paths yet. Create the first choice below."
       : "";
   }
 
+
+  // Fetch the latest choices from the backend.
+  // We use this after adding or deleting a choice to keep the editor updated.
   async function loadChoices() {
     choiceStatus.textContent = "Loading choices...";
 
@@ -393,12 +453,15 @@ export async function renderSceneEditor(app, sceneId) {
     }
   }
 
+
+  // Handle the creation of a new choice.
   choiceForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const button = choiceForm.querySelector("button[type=submit]");
     button.disabled = true;
 
+    // Get the label and destination selected in the form.
     const data = {
       label: choiceForm.elements.label.value,
       toSceneId: Number(choiceForm.elements.toSceneId.value),
@@ -407,11 +470,14 @@ export async function renderSceneEditor(app, sceneId) {
     choiceMessage.textContent = "Adding choice...";
 
     try {
+      // Create the connection between the current scene and the selected scene.
       await post(`/scenes/${sceneId}/choices`, data);
 
+      // Clear the label so another choice can be added straight away.
       choiceForm.elements.label.value = "";
       choiceMessage.textContent = "Choice added.";
 
+      // Refresh the list to include the new choice.
       loadChoices();
     } catch (error) {
       choiceMessage.textContent =
@@ -421,6 +487,8 @@ export async function renderSceneEditor(app, sceneId) {
     }
   });
 
+
+  // Set up the sidebar and display the choices when the editor first opens.
   updateSceneInfo();
   showChoices(scene.choicesOut);
 }

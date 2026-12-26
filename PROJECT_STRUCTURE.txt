@@ -14,12 +14,12 @@
 │   │   └── schema.prisma
 │   ├── src
 │   │   ├── app.js
-│   │   ├── config
 │   │   ├── controllers
 │   │   │   ├── sceneController.js
 │   │   │   └── storyController.js
 │   │   ├── db.js
 │   │   ├── middleware
+│   │   │   └── errorHandler.js
 │   │   ├── routes
 │   │   │   ├── choiceRoutes.js
 │   │   │   ├── playRoutes.js
@@ -33,10 +33,24 @@
 │   │   └── utils
 │   │       └── ids.js
 │   └── tests
+│       ├── integration
+│       │   └── story.test.js
+│       └── unit
+│           ├── graph.test.js
+│           ├── ids.test.js
+│           └── validation.test.js
+├── backups
+│   ├── dev-backup-2026-12-24.db
+│   └── dev-backup.db
 ├── docker-compose.yml
 ├── frontend
 │   ├── public
+│   │   ├── api.js
 │   │   └── views
+│   │       ├── player.js
+│   │       ├── sceneEditor.js
+│   │       ├── storyEditor.js
+│   │       └── storyList.js
 │   └── src
 │       ├── index.html
 │       ├── js
@@ -47,4 +61,4 @@
 ├── package.json
 └── prisma.config.mjs
 
-18 directories, 30 files
+20 directories, 42 files

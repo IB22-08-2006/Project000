@@ -1,28 +1,67 @@
+
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Basic page settings and browser compatibility. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- These help the browser match the page to the site's dark theme. -->
   <meta name="theme-color" content="#100e16">
   <meta name="color-scheme" content="dark">
+
+  <!-- Short description used by search engines and link previews. -->
   <meta name="description" content="An interactive world shaped by your choices.">
+
   <title>Afterhours — The Archive of Unwritten Worlds</title>
+
+  <!-- Main stylesheet containing the visual design of the website. -->
   <link rel="stylesheet" href="/style.css">
+
+  <!-- Connect to Google Fonts early so the fonts can load more efficiently. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!--
+    The website uses three fonts for different purposes:
+    DM Sans for general text, Playfair Display for an editorial feel,
+    and Space Mono for small labels and technical-looking details.
+  -->
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
 </head>
 <body>
+
+  <!--
+    This header stays outside the app container, so the branding
+    is part of the main page rather than being recreated by each screen.
+  -->
   <header>
-    <h1><a href="#/"><span class="brand-sigil">✳</span> Afterhours</a></h1>
+    <h1>
+      <a href="#/">
+        <span class="brand-sigil">✳</span> Afterhours
+      </a>
+    </h1>
+
     <span class="header-caption">A SMALL UNIVERSE OF STORIES</span>
   </header>
 
+  <!--
+    The JavaScript application renders its pages inside this element.
+    The router changes the content here without reloading the whole page.
+
+    tabindex="-1" allows JavaScript to move keyboard focus to the app
+    when needed, without adding it to the normal tab navigation.
+  -->
   <main id="app" tabindex="-1"></main>
 
+  <!--
+    This is the entry point of the frontend.
+    Using type="module" allows main.js to import other JavaScript files.
+  -->
   <script type="module" src="/js/main.js"></script>
 
+  <!-- Small footer shared by all pages. -->
   <footer>
     <span>EVERY CHOICE LEAVES A TRACE.</span>
     <span>© 2026 AFTERHOURS</span>

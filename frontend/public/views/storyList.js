@@ -1,6 +1,12 @@
+
 import { get, post } from "../api.js";
 
+// Main library page. Handles displaying stories, navigating between pages,
+// creating new stories and importing existing ones from JSON files.
 export function renderStoryList(app) {
+
+  // Build the library page, including the story collection,
+  // creation form and JSON import section.
   app.innerHTML = `
     <div class="library-page archive-page">
       <section class="archive-hero">
@@ -68,6 +74,8 @@ export function renderStoryList(app) {
     </div>
   `;
 
+
+  // Keep references to the elements we'll update while using the library.
   const list = app.querySelector("#story-list");
   const status = app.querySelector("#story-list-status");
   const form = app.querySelector("#story-form");
@@ -78,43 +86,59 @@ export function renderStoryList(app) {
   const pageInfo = app.querySelector("#page-info");
   const storyCount = app.querySelector("#story-count");
 
+  // We display 10 stories at a time to keep the library manageable.
   const perPage = 10;
   let page = 1;
 
+
+  // Move to the previous page and reload the stories.
   prev.addEventListener("click", () => {
     page -= 1;
     loadStories();
   });
 
+  // Move to the next page.
   next.addEventListener("click", () => {
     page += 1;
     loadStories();
   });
 
+
+  // Fetch and display the stories for the current page.
   async function loadStories() {
     status.textContent = "Loading stories...";
+
+    // Disable pagination while the request is running
+    // so the user can't trigger multiple requests at once.
     prev.disabled = true;
     next.disabled = true;
 
     try {
+      // The backend handles pagination and returns both the stories
+      // for this page and the total number of matching stories.
       const { items: stories, total } = await get(
         `/stories?page=${page}&perPage=${perPage}`
       );
 
+      // Calculate how many pages are available based on the total count.
       const pages = Math.max(1, Math.ceil(total / perPage));
 
       pageInfo.textContent = `Page ${page} of ${pages}`;
       storyCount.textContent = `${total} ${total === 1 ? "story" : "stories"}`;
 
+      // Only allow navigation when another page actually exists.
       prev.disabled = page <= 1;
       next.disabled = page >= pages;
 
+      // Clear the previous results before displaying the new page.
       list.innerHTML = "";
 
       for (const story of stories) {
         const li = document.createElement("li");
         li.className = "story-item";
 
+        // Each story gets a decorative cover element.
+        // It's only visual and doesn't contain actual story data.
         const cover = document.createElement("div");
         cover.className = "story-cover";
         cover.setAttribute("aria-hidden", "true");
@@ -126,15 +150,19 @@ export function renderStoryList(app) {
         const info = document.createElement("div");
         info.className = "story-info";
 
+        // Link to the editor of the selected story.
         const link = document.createElement("a");
         link.href = `#/stories/${story.id}`;
         link.textContent = story.title;
         link.className = "story-title";
 
+        // Show the summary so stories with similar titles
+        // are easier to distinguish.
         const summary = document.createElement("p");
         summary.className = "story-summary";
         summary.textContent = story.summary || "No summary provided.";
 
+        // Display whether the story is published or still a draft.
         const badge = document.createElement("span");
         badge.className = story.published
           ? "story-status published"
@@ -143,6 +171,7 @@ export function renderStoryList(app) {
 
         info.append(link, summary, badge);
 
+        // The play link opens a new playthrough of this story.
         const play = document.createElement("a");
         play.href = `#/play/${story.id}`;
         play.textContent = "Play";
@@ -153,26 +182,33 @@ export function renderStoryList(app) {
         list.append(li);
       }
 
+      // Show a message if the library doesn't contain any stories.
       status.textContent = stories.length === 0
         ? "No stories yet. This is your chance to create the first one."
         : "";
 
     } catch (error) {
+      // Clear the list if loading fails and let the user know what happened.
       list.innerHTML = "";
       pageInfo.textContent = "";
       storyCount.textContent = "Library unavailable";
+
+      // Keep the previous button available if we're not on the first page.
       prev.disabled = page <= 1;
 
       status.textContent = `Could not load the stories: ${error.message}`;
     }
   }
 
+
+  // Create a new story from the form.
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
 
+    // Collect the title and summary into an object for the API request.
     const data = Object.fromEntries(new FormData(form));
 
     message.textContent = "Creating your story...";
@@ -180,9 +216,11 @@ export function renderStoryList(app) {
     try {
       await post("/stories", data);
 
+      // Clear the form after successful creation.
       form.reset();
       message.textContent = "Your story has been created.";
 
+      // Return to the first page so the newly created story is visible.
       page = 1;
       loadStories();
 
@@ -194,6 +232,8 @@ export function renderStoryList(app) {
     }
   });
 
+
+  // Import story
   const importForm = app.querySelector("#import-form");
   const importMessage = app.querySelector("#import-message");
 
@@ -208,15 +248,22 @@ export function renderStoryList(app) {
     try {
       let data;
 
+      // Read the selected file and convert its JSON content
+      // into a JavaScript object before sending it to the backend.
       try {
         data = JSON.parse(
           await importForm.elements.file.files[0].text()
         );
       } catch {
+        // If the file can't be parsed, stop the import and show a clear error.
         throw new Error("This file is not valid JSON.");
       }
 
+      // The backend validates the imported story and creates
+      // all its scenes and choices.
       const story = await post("/stories/import", data);
+
+      // Open the editor of the newly imported story.
       location.hash = `#/stories/${story.id}`;
 
     } catch (error) {
@@ -227,5 +274,7 @@ export function renderStoryList(app) {
     }
   });
 
+
+  // Load the first page as soon as the library is opened.
   loadStories();
 }
