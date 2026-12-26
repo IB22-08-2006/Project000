@@ -1,189 +1,194 @@
-# Project000 — Interactive Fiction
+# Afterhours — Interactive Fiction
 
-An interactive fiction application where users can create, edit, publish, and play branching stories.
+Afterhours is a full-stack web application for creating, publishing and playing branching interactive stories. Writers build stories from scenes and choices; readers play published stories and choose how the narrative continues.
 
-Stories are represented as directed graphs: scenes are nodes, and choices are directed edges connecting them.
+## What the application can do
 
-## Features
+### Create and edit stories
+- Create, view, update and delete stories.
+- Add a summary and choose the starting scene.
+- Create, edit and delete scenes.
+- Mark scenes as endings.
+- Add choices between scenes in the same story.
+- Search, filter and paginate the story list.
+- Import and export story data as JSON.
 
-### Story Editor
-- Create, edit, and delete stories.
-- Set a story's title, summary, and starting scene.
-- Create and edit scenes.
-- Mark scenes as ending scenes.
-- Add choices between scenes belonging to the same story.
-- Export and import stories using JSON.
-- Publish stories after graph validation.
-
-### Player
+### Publish and play
+- Validate the story graph before publication.
 - Start a playthrough of a published story.
-- Navigate between scenes using available choices.
-- Follow the current playthrough's path.
-- Prevent choices that do not belong to the current scene.
+- Display the current scene and its available choices.
+- Validate each move on the server so a player cannot follow a choice from another scene.
 
-### Validation
-- Reject choices connecting scenes from different stories.
-- Validate player choices against the current scene.
-- Reject stories with missing starting scenes, unreachable scenes, or non-ending dead ends.
+## How it is organised
 
-## Technologies
+The project uses a small layered architecture:
 
-| Component | Technology |
+```text
+Browser (HTML / CSS / Vanilla JavaScript)
+              |
+          HTTP / JSON
+              |
+       Express API routes
+              |
+     Controllers (Story / Scene)
+              |
+     Services (validation / rules)
+              |
+        Prisma ORM
+              |
+          SQLite DB
+```
+
+Choice and playthrough operations are currently implemented directly in their Express route modules.
+
+### Main folders
+
+```text
+backend/
+  prisma/                 Prisma schema and SQL migrations
+  src/
+    controllers/          HTTP handling for stories and scenes
+    middleware/           API 404 and error handling
+    routes/               Story, scene, choice and playthrough endpoints
+    services/             Story, scene and graph logic
+    utils/                Shared ID parsing
+  tests/
+    unit/                 Validation, ID and graph tests
+    integration/          Story API tests
+
+frontend/
+  public/
+    api.js                Shared fetch wrapper
+    views/                Story list, story editor, scene editor and player
+  src/
+    index.html            Main HTML page
+    js/main.js            Hash-based screen routing
+    style.css             Application styling
+
+.github/workflows/        GitHub Actions checks
+Dockerfile                Container image definition
+docker-compose.yml        Local Docker setup
+prisma.config.mjs         Prisma 7 configuration
+```
+
+## Technology
+
+| Area | Technology |
 |---|---|
 | Frontend | HTML, CSS, Vanilla JavaScript |
 | Navigation | Hash-based routing |
-| Backend | Node.js, Express |
+| Backend | Node.js, Express 5 |
 | Database | SQLite |
-| ORM | Prisma |
-| Testing | Node.js built-in test runner |
-| Version control | Git and GitHub |
+| ORM | Prisma 7 with better-sqlite3 adapter |
+| Tests | Node.js built-in test runner |
+| CI | GitHub Actions |
+| Containers | Docker and Docker Compose |
 
 ## Requirements
 
-- Node.js
+- Node.js 22 (recommended; CI uses Node 22)
 - npm
 
-## Installation and Setup
-
-Clone the repository:
+## Run locally
 
 ```bash
 git clone https://github.com/IB22-08-2006/Project000.git
 cd Project000
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Generate the Prisma client and apply database migrations:
-
-```bash
 npm run setup
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Open the application:
+Open [http://localhost:3000](http://localhost:3000).
 
-http://localhost:3000
+`npm run setup` generates Prisma Client and applies the existing database migrations. The default SQLite database path is configured in `prisma.config.mjs` and `backend/src/db.js`. Set `DATABASE_URL` if you need to use another database file.
 
-API health check:
+## Run with Docker
 
-http://localhost:3000/api/health
-
-## Available Commands
-
-| Command | Description |
-|---|---|
-| `npm install` | Install dependencies |
-| `npm run setup` | Generate Prisma client and apply migrations |
-| `npm start` | Start the server |
-| `npm run dev` | Start the server with automatic restart |
-| `npm test` | Run automated tests |
-
-## Project Structure
-
-```text
-Project000/
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── migrations/
-│   └── src/
-│       ├── controllers/
-│       ├── middleware/
-│       ├── routes/
-│       ├── services/
-│       ├── utils/
-│       ├── app.js
-│       ├── db.js
-│       └── server.js
-├── frontend/
-│   ├── public/
-│   │   ├── views/
-│   │   └── api.js
-│   └── src/
-│       ├── js/
-│       ├── index.html
-│       └── style.css
-├── package.json
-└── README.md
+```bash
+docker compose up --build
 ```
 
-## Design Decisions
+Then open [http://localhost:3000](http://localhost:3000).
 
-- The application has two connected experiences: an Editor for creating branching stories and a Player for reading them.
-- The frontend uses Vanilla JavaScript and hash-based navigation.
-- The backend uses Express and separates HTTP controllers from service-layer business logic.
-- Prisma provides database access and SQLite stores the project data.
-- A Story is represented as a directed graph: Scenes are nodes and Choices are directed edges.
-- Publishing validates the graph before setting `published = true`.
-- Playthrough stores the current Scene so the server validates each move.
-- The database schema is defined in `backend/prisma/schema.prisma`; migrations are stored in `backend/prisma/migrations`.
+To stop the containers:
 
-## Testing
+```bash
+docker compose down
+```
 
-Run the automated test suite from the repository root:
+## Useful commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs project dependencies |
+| `npm run setup` | Generates Prisma Client and applies migrations |
+| `npm run dev` | Starts the server with Node watch mode |
+| `npm start` | Starts the server |
+| `npm test` | Runs the automated test suite |
+| `docker compose up --build` | Builds and starts the Docker application |
+
+## How the story rules work
+
+A story is modelled as a directed graph:
+- A **scene** is a node.
+- A **choice** is a directed connection from one scene to another.
+- The **start scene** is the entry point of the graph.
+
+Before a story can be published:
+1. It must have a starting scene.
+2. Every scene must be reachable from the starting scene by following choices.
+3. Every non-ending scene must have at least one outgoing choice.
+4. Ending scenes may have no outgoing choices.
+
+Two additional rules are enforced by the API:
+- A choice can only connect scenes belonging to the same story.
+- A playthrough can only follow a choice that leaves its current scene.
+
+## API overview
+
+The API is mounted under `/api`.
+
+| Area | Example endpoints | Purpose |
+|---|---|---|
+| Stories | `GET /api/stories`, `POST /api/stories`, `PATCH /api/stories/:id` | Manage stories |
+| Story import/export | `POST /api/stories/import`, `GET /api/stories/:id/export` | Transfer story data as JSON |
+| Publishing | `POST /api/stories/:id/publish` | Validate and publish a story |
+| Scenes | `/api/stories/:storyId/scenes`, `/api/scenes/:id` | Manage scenes |
+| Choices | `/api/scenes/:id/choices`, `/api/choices/:id` | Manage story paths |
+| Playthroughs | `/api/plays`, `/api/plays/:id`, `/api/plays/:id/choices` | Play a published story |
+
+## Tests
+
+Run:
 
 ```bash
 npm test
 ```
 
-The automated unit tests cover:
+The uploaded project source contains **15 automated tests**:
 
-- Positive and invalid ID parsing.
-- Story input validation.
-- Scene input validation.
-- Graph reachability.
-- Non-ending scenes without outgoing choices.
-- Ending scenes without outgoing choices.
+- **ID parsing (2):** accepts positive integer IDs and rejects invalid values.
+- **Input validation (5):** story and scene title/body/ending input checks.
+- **Graph validation (5):** valid graph, unreachable scene, non-ending dead end, missing start and ending scene behaviour.
+- **Story API integration (3):** creates a story, rejects an empty title and retrieves a story.
 
-The current automated test suite contains 12 tests.
+The integration tests use a separate SQLite test database. The automated integration suite currently focuses on Story endpoints; the cross-story choice rule and playthrough-move rule are implemented but are not covered by dedicated integration tests in this test file.
 
-### Manual Acceptance Testing
+## Continuous integration
 
-The following behaviours have also been manually tested against the running application:
+The GitHub Actions workflow at `.github/workflows/ci-cd.yml` runs when code is pushed to the configured branches or a pull request targets `main` or `develop`. It installs dependencies, generates Prisma Client and runs `npm test`.
 
-- Story creation, retrieval, and editing.
-- Scene creation, retrieval, and editing.
-- Choice creation.
-- Rejection of cross-story choices.
-- Rejection of choices not available from the current playthrough scene.
-- Successful player navigation.
-- Publishing validation for missing start scenes, unreachable scenes, and dead ends.
-- Successful publication of a valid story.
-- JSON story export and import.
-- ID remapping during import.
-- Rejection of invalid import data.
-- Pagination limits and page boundaries.
-- Story title search and publication filtering.
-- Frontend navigation through the Story List, Story Editor, Scene Editor, and Player.
+## Project contributions
 
-These are manual checks, not automated integration tests.
+Add the real contribution split here before submission. Keep it factual and specific; do not claim work that a person did not do.
 
-## Who Did What
+- **[Busra]:** [features/files actually implemented and tested]
+- **[Fadl]:** [features/files actually implemented and tested]
+- **Shared:** [integration, debugging, review, documentation or presentation work actually completed]
 
+## Current scope and limitations
 
-
-**Shared work**
-- Integration and debugging.
-- Testing and validation.
-- Documentation and final project preparation.
-
-## Level Reached
-
-The application includes a working story editor, scene editor, player, graph-based publishing validation, JSON import/export, and pagination and filtering.
-The automated unit test suite currently passes all 12 tests. Manual API and browser acceptance checks have also been performed.
-
-## Known Issues and Limitations
-
-- Automated integration tests are not yet included in the test suite.
-- Docker configuration has not yet been implemented.
-- The application currently uses SQLite for data persistence.
+- The application uses SQLite and does not currently include user authentication.
+- Story and Scene operations use controller/service separation. Choice and Playthrough operations currently live in their route modules.
+- The CI workflow runs the automated test suite but does not build the Docker image.
