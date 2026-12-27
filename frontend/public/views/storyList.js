@@ -14,7 +14,8 @@ export function renderStoryList(app) {
           <p class="eyebrow"><span class="live-dot"></span> The afterhours archive / open collection</p>
           <h2>Stories worth<br><em>getting lost in.</em></h2>
           <p class="library-intro">A cabinet of imagined places, unfinished thoughts and endings that refuse to behave. Choose a door. See where it leads.</p>
-          <a class="hero-discover" href="#archive-collection">Explore the collection <span>↘</span></a>
+<a class="hero-discover" href="#" id="discover-stories">  Explore the collection <span>↘</span>
+</a>
         </div>
         <div class="archive-art" aria-hidden="true">
           <div class="art-orbit orbit-one"></div>
@@ -73,6 +74,16 @@ export function renderStoryList(app) {
       <div class="archive-colophon"><span>AFTERHOURS ARCHIVE</span><span>EVERY CHOICE LEAVES A TRACE.</span><span>END OF INDEX — FOR NOW</span></div>
     </div>
   `;
+  const discoverButton = app.querySelector("#discover-stories");
+
+discoverButton.addEventListener("click", (event) => {
+  event.preventDefault();
+
+  app.querySelector("#archive-collection")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
 
 
   // Keep references to the elements we'll update while using the library.
