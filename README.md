@@ -184,6 +184,52 @@ The integration tests use a separate SQLite test database. The automated integra
 
 The GitHub Actions workflow at `.github/workflows/ci-cd.yml` runs when code is pushed to the configured branches or a pull request targets `main` or `develop`. It installs dependencies, generates Prisma Client and runs `npm test`.
 
+## Design decisions
+
+### 1. Starting scene
+
+We chose to store `startSceneId` as an optional field in the `Story` model instead of adding an `isStart` field to every `Scene`.
+
+This means the story directly remembers which scene the player should start from. We also made it unique, so two stories cannot use the same scene as their starting scene.
+
+The field is optional because a story is created before its scenes. We can assign the starting scene later, once it exists.
+
+### 2. Named Prisma relations
+
+We used named relations because some models are connected more than once.
+
+For example, a Story has a relation to all its scenes, but it also has a separate relation to its starting scene. Prisma needs names to distinguish these two relationships.
+
+The same applies to Choice, which connects to Scene twice: once for the scene it leaves (`fromScene`) and once for the scene it leads to (`toScene`).
+
+### 3. HTTP 409 for illegal moves
+
+We return HTTP 409 Conflict when a player tries to follow a choice that does not leave their current scene.
+
+The request can contain a valid choice ID, but the action conflicts with the current state of the playthrough. That is why we use 409 instead of 400, which is used for invalid input.
+
+The server checks the current scene stored in the database. It does not trust the browser to tell it where the player is.
+
+### 4. Database deletion behaviour
+
+We chose different `onDelete` behaviours depending on the relationship:
+
+- **Story → Scene (`Cascade`):** deleting a story also deletes its scenes because they belong to that story.
+- **Story → Start Scene (`SetNull`):** if the starting scene is deleted, the story remains but loses its starting scene.
+- **Scene → Choice (`Cascade`):** deleting a scene removes choices that leave it or lead to it, avoiding references to deleted scenes.
+- **Story → Playthrough (`Cascade`):** deleting a story also deletes its playthroughs.
+- **Scene → Playthrough (`Cascade`):** deleting the current scene also deletes playthroughs referencing it.
+
+These choices help prevent orphaned records and keep the database relationships consistent.
+
+### 5. Grading level
+
+We believe the project reaches Level 16 and implements several Level 18 requirements.
+
+The application includes story, scene, choice and playthrough functionality, server-side validation, the three main business rules, graph validation, pagination and automated tests.
+
+However, the current automated integration tests do not cover all three business rules at the API level. We therefore do not claim that every Level 18 requirement is fully covered.
+
 ## Project contributions
 
 The project was developed collaboratively, with responsibilities divided across backend infrastructure, frontend development, application functionality, testing and deployment.
