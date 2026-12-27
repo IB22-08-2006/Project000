@@ -5,6 +5,7 @@ Afterhours is a full-stack web application for creating, publishing and playing 
 ## What the application can do
 
 ### Create and edit stories
+
 - Create, view, update and delete stories.
 - Add a summary and choose the starting scene.
 - Create, edit and delete scenes.
@@ -14,6 +15,7 @@ Afterhours is a full-stack web application for creating, publishing and playing 
 - Import and export story data as JSON.
 
 ### Publish and play
+
 - Validate the story graph before publication.
 - Start a playthrough of a published story.
 - Display the current scene and its available choices.
@@ -73,16 +75,16 @@ prisma.config.mjs         Prisma 7 configuration
 
 ## Technology
 
-| Area | Technology |
-|---|---|
-| Frontend | HTML, CSS, Vanilla JavaScript |
-| Navigation | Hash-based routing |
-| Backend | Node.js, Express 5 |
-| Database | SQLite |
-| ORM | Prisma 7 with better-sqlite3 adapter |
-| Tests | Node.js built-in test runner |
-| CI | GitHub Actions |
-| Containers | Docker and Docker Compose |
+| Area       | Technology                           |
+| ---------- | ------------------------------------ |
+| Frontend   | HTML, CSS, Vanilla JavaScript        |
+| Navigation | Hash-based routing                   |
+| Backend    | Node.js, Express 5                   |
+| Database   | SQLite                               |
+| ORM        | Prisma 7 with better-sqlite3 adapter |
+| Tests      | Node.js built-in test runner         |
+| CI         | GitHub Actions                       |
+| Containers | Docker and Docker Compose            |
 
 ## Requirements
 
@@ -119,29 +121,32 @@ docker compose down
 
 ## Useful commands
 
-| Command | What it does |
-|---|---|
-| `npm install` | Installs project dependencies |
-| `npm run setup` | Generates Prisma Client and applies migrations |
-| `npm run dev` | Starts the server with Node watch mode |
-| `npm start` | Starts the server |
-| `npm test` | Runs the automated test suite |
-| `docker compose up --build` | Builds and starts the Docker application |
+| Command                     | What it does                                   |
+| --------------------------- | ---------------------------------------------- |
+| `npm install`               | Installs project dependencies                  |
+| `npm run setup`             | Generates Prisma Client and applies migrations |
+| `npm run dev`               | Starts the server with Node watch mode         |
+| `npm start`                 | Starts the server                              |
+| `npm test`                  | Runs the automated test suite                  |
+| `docker compose up --build` | Builds and starts the Docker application       |
 
 ## How the story rules work
 
 A story is modelled as a directed graph:
+
 - A **scene** is a node.
 - A **choice** is a directed connection from one scene to another.
 - The **start scene** is the entry point of the graph.
 
 Before a story can be published:
+
 1. It must have a starting scene.
 2. Every scene must be reachable from the starting scene by following choices.
 3. Every non-ending scene must have at least one outgoing choice.
 4. Ending scenes may have no outgoing choices.
 
 Two additional rules are enforced by the API:
+
 - A choice can only connect scenes belonging to the same story.
 - A playthrough can only follow a choice that leaves its current scene.
 
@@ -149,14 +154,14 @@ Two additional rules are enforced by the API:
 
 The API is mounted under `/api`.
 
-| Area | Example endpoints | Purpose |
-|---|---|---|
-| Stories | `GET /api/stories`, `POST /api/stories`, `PATCH /api/stories/:id` | Manage stories |
-| Story import/export | `POST /api/stories/import`, `GET /api/stories/:id/export` | Transfer story data as JSON |
-| Publishing | `POST /api/stories/:id/publish` | Validate and publish a story |
-| Scenes | `/api/stories/:storyId/scenes`, `/api/scenes/:id` | Manage scenes |
-| Choices | `/api/scenes/:id/choices`, `/api/choices/:id` | Manage story paths |
-| Playthroughs | `/api/plays`, `/api/plays/:id`, `/api/plays/:id/choices` | Play a published story |
+| Area                | Example endpoints                                                 | Purpose                      |
+| ------------------- | ----------------------------------------------------------------- | ---------------------------- |
+| Stories             | `GET /api/stories`, `POST /api/stories`, `PATCH /api/stories/:id` | Manage stories               |
+| Story import/export | `POST /api/stories/import`, `GET /api/stories/:id/export`         | Transfer story data as JSON  |
+| Publishing          | `POST /api/stories/:id/publish`                                   | Validate and publish a story |
+| Scenes              | `/api/stories/:storyId/scenes`, `/api/scenes/:id`                 | Manage scenes                |
+| Choices             | `/api/scenes/:id/choices`, `/api/choices/:id`                     | Manage story paths           |
+| Playthroughs        | `/api/plays`, `/api/plays/:id`, `/api/plays/:id/choices`          | Play a published story       |
 
 ## Tests
 
@@ -181,11 +186,27 @@ The GitHub Actions workflow at `.github/workflows/ci-cd.yml` runs when code is p
 
 ## Project contributions
 
-Add the real contribution split here before submission. Keep it factual and specific; do not claim work that a person did not do.
+The project was developed collaboratively, with responsibilities divided across backend infrastructure, frontend development, application functionality, testing and deployment.
 
-- **[Busra]:** [features/files actually implemented and tested]
-- **[Fadl]:** [features/files actually implemented and tested]
-- **Shared:** [integration, debugging, review, documentation or presentation work actually completed]
+Busra Iusein:
+
+- Developed the frontend interfaces, including the story list, story editor, scene editor and player.
+- Implemented and updated story and scene functionality.
+- Worked on choice and playthrough routes and graph validation.
+- Contributed to unit tests, Docker configuration, GitHub Actions CI and project documentation.
+
+Fadl Annan:
+
+- Set up the Node.js project and Express backend foundation.
+- Configured Prisma and the SQLite database.
+- Worked on database initialization, migrations and connection verification.
+- Implemented Story API integration tests covering story creation, input validation and story retrieval.
+
+Shared work:
+
+- Integrated frontend and backend functionality.
+- Tested the application and resolved integration issues.
+- Reviewed changes and prepared the final project documentation.
 
 ## Current scope and limitations
 

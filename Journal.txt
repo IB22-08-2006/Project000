@@ -109,3 +109,111 @@ _ storyRoutes.js - endpoints.
 _ storyController.js - HTTP requests and responses.
 _ storyService.js - validation, database operations and story logic.
 
+
+
+
+
+# Development journal, integration testing & final development
+
+After completing the initial backend and database setup, I continued
+working on the project by adding integration tests for the Story API.
+The purpose was to verify that the different parts of the application
+worked correctly together, rather than testing individual functions
+in isolation.
+
+### Working on Story API integration tests
+
+I created a separate integration test file at
+`backend/tests/integration/story.test.js`.
+
+I implemented three tests:
+
+- Creating a story through the POST endpoint and checking that
+  the API returns the expected response.
+- Sending a story with an empty title and verifying that
+  the API rejects the invalid input.
+- Retrieving an existing story through the GET endpoint and
+  checking that the correct story is returned.
+
+I also configured the integration tests to use a separate SQLite
+database so that testing would not interfere with the normal
+development database.
+
+After implementing the tests, I ran `npm test` and confirmed
+that all 15 automated tests passed, including the three new
+integration tests.
+
+### Integrating the latest changes
+
+As development continued, my teammate pushed additional changes
+to the main branch. I used Git to fetch the latest remote changes
+and inspect what had been updated.
+
+I merged `origin/main` into my feature branch,
+`feat/story-api-integration-tests`.
+
+The merge completed successfully using a fast-forward update,
+meaning there were no merge conflicts.
+
+The update included changes to the backend controllers, routes,
+services, frontend files, unit tests and README.
+
+After merging, I ran the test suite again. All 15 tests passed,
+confirming that the integration tests and existing unit tests
+still worked with the updated project.
+
+### What i understood from the project
+
+Working on this project helped me understand how the different
+parts of a full-stack application fit together.
+
+I became more comfortable with the relationship between Express
+routes, controllers and services. Routes define the API endpoints,
+controllers handle HTTP requests and responses, and services
+contain application logic and database operations.
+
+I also understood Prisma's role more clearly. Instead of writing
+database queries directly throughout the application, Prisma
+provides a structured way to interact with the SQLite database
+using JavaScript.
+
+One important concept I learned was the difference between unit
+tests and integration tests. Unit tests check smaller pieces of
+functionality independently, while integration tests verify that
+multiple components work together through actual API requests.
+
+The project also improved my understanding of Git. I learned
+how to fetch remote changes, inspect branches, merge updates,
+work on a separate feature branch and push changes to GitHub
+without directly modifying the main branch.
+
+### Personal reflection
+
+One of the main difficulties during this project was understanding
+how all the tools and components interacted. Some problems
+initially seemed more complicated than they actually were,
+especially when working with Prisma configuration, database
+initialization and Git.
+
+I learned that it is important to investigate errors instead of
+immediately assuming that something is fundamentally broken.
+Testing the database connection independently and checking
+the actual results helped me understand what was happening.
+
+I also realized that working in a team requires more than
+completing individual tasks. Changes made by one contributor
+can affect other parts of the application, so integration and
+testing are essential.
+
+Overall, this project gave me practical experience with backend
+development, database management, automated testing and
+collaborative development using Git. I now have a clearer
+understanding of how a backend API connects to a database
+and how its functionality can be verified through automated tests.
+
+### Final verification
+
+Before preparing the project for submission, I ran the complete
+automated test suite again.
+
+The final result was 15 passing tests and 0 failures.
